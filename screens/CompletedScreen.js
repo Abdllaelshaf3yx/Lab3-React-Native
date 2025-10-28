@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import {
   StyleSheet,
   Text,
@@ -8,12 +8,12 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { TodoContext } from '../TodoContext';
+import { useSelector, useDispatch } from 'react-redux';
+import { toggleTodo, deleteTodo, selectCompletedTodos } from '../redux/todosSlice';
 
 export default function CompletedScreen({ navigation }) {
-  const { getCompletedTodos, toggleTodo, deleteTodo } = useContext(TodoContext);
-
-  const completedTodos = getCompletedTodos();
+  const dispatch = useDispatch();
+  const completedTodos = useSelector(selectCompletedTodos);
 
   const renderTodoItem = ({ item }) => (
     <TouchableOpacity
@@ -36,13 +36,13 @@ export default function CompletedScreen({ navigation }) {
       <View style={styles.todoActions}>
         <TouchableOpacity
           style={styles.uncompleteButton}
-          onPress={() => toggleTodo(item.id)}
+          onPress={() => dispatch(toggleTodo(item.id))}
         >
           <Text style={styles.uncompleteButtonText}>↺</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.deleteButton}
-          onPress={() => deleteTodo(item.id)}
+          onPress={() => dispatch(deleteTodo(item.id))}
         >
           <Text style={styles.deleteButtonText}>✕</Text>
         </TouchableOpacity>

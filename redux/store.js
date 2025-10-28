@@ -1,7 +1,8 @@
 import { configureStore } from '@reduxjs/toolkit';
 import todosReducer, { saveTodos } from './todosSlice';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// Middleware to save todos to AsyncStorage after each state change
+// Middleware to automatically save todos to AsyncStorage whenever state changes
 const asyncStorageMiddleware = (store) => (next) => (action) => {
   const result = next(action);
   
@@ -9,7 +10,9 @@ const asyncStorageMiddleware = (store) => (next) => (action) => {
   if (action.type.startsWith('todos/')) {
     const state = store.getState();
     if (!state.todos.loading) {
-      store.dispatch(saveTodos(state.todos.items));
+      // Don't wait for the save to complete
+      AsyncStorage.setItem('todos', JSON.stringify(state.todos.items))
+        .catch((error) => console.error('Error saving todos:', error));
     }
   }
   
@@ -22,6 +25,9 @@ export const store = configureStore({
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
-      serializableCheck: false, // Disable for AsyncStorage compatibility
+      serializableCheck: {
+        // Ignore these action types from serializability check
+        ignoredActions: ['todos/saveTodos/pending', 'todos/saveTodos/fulfilled'],
+      },
     }).concat(asyncStorageMiddleware),
 });

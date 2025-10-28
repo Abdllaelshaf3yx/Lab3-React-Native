@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Platform, Text } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { TodoProvider } from './TodoContext';
+import { Provider } from 'react-redux';
+import { store } from './redux/store';
+import { loadTodos } from './redux/todosSlice';
 
 import HomeScreen from './screens/HomeScreen';
 import CompletedScreen from './screens/CompletedScreen';
@@ -123,15 +125,26 @@ function BottomTabs() {
   );
 }
 
+function AppContent() {
+  useEffect(() => {
+    // Load todos from AsyncStorage on app start
+    store.dispatch(loadTodos());
+  }, []);
+
+  return (
+    <NavigationContainer>
+      <StatusBar style="auto" />
+      <BottomTabs />
+    </NavigationContainer>
+  );
+}
+
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <TodoProvider>
-        <NavigationContainer>
-          <StatusBar style="auto" />
-          <BottomTabs />
-        </NavigationContainer>
-      </TodoProvider>
-    </SafeAreaProvider>
+    <Provider store={store}>
+      <SafeAreaProvider>
+        <AppContent />
+      </SafeAreaProvider>
+    </Provider>
   );
 }

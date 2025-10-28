@@ -1,4 +1,4 @@
-import React, { useState, useContext } from 'react';
+import React, { useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -9,18 +9,18 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { TodoContext } from '../TodoContext';
+import { useSelector, useDispatch } from 'react-redux';
+import { addTodo, toggleTodo, deleteTodo, selectActiveTodos } from '../redux/todosSlice';
 
 export default function HomeScreen({ navigation }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const { addTodo, getActiveTodos, toggleTodo, deleteTodo } = useContext(TodoContext);
-
-  const activeTodos = getActiveTodos();
+  const dispatch = useDispatch();
+  const activeTodos = useSelector(selectActiveTodos);
 
   const handleAddTodo = () => {
-    const newTodo = addTodo(title, description);
-    if (newTodo) {
+    if (title.trim()) {
+      dispatch(addTodo({ title, description }));
       setTitle('');
       setDescription('');
     }
@@ -42,13 +42,13 @@ export default function HomeScreen({ navigation }) {
       <View style={styles.todoActions}>
         <TouchableOpacity
           style={styles.completeButton}
-          onPress={() => toggleTodo(item.id)}
+          onPress={() => dispatch(toggleTodo(item.id))}
         >
           <Text style={styles.completeButtonText}>✓</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.deleteButton}
-          onPress={() => deleteTodo(item.id)}
+          onPress={() => dispatch(deleteTodo(item.id))}
         >
           <Text style={styles.deleteButtonText}>✕</Text>
         </TouchableOpacity>

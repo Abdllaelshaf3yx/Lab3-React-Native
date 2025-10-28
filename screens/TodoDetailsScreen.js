@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import {
   StyleSheet,
   Text,
@@ -8,19 +8,20 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { TodoContext } from '../TodoContext';
+import { useDispatch } from 'react-redux';
+import { toggleTodo, deleteTodo } from '../redux/todosSlice';
 
 export default function TodoDetailsScreen({ route, navigation }) {
   const { todo } = route.params;
-  const { toggleTodo, deleteTodo } = useContext(TodoContext);
+  const dispatch = useDispatch();
 
   const handleToggle = () => {
-    toggleTodo(todo.id);
+    dispatch(toggleTodo(todo.id));
     navigation.goBack();
   };
 
   const handleDelete = () => {
-    deleteTodo(todo.id);
+    dispatch(deleteTodo(todo.id));
     navigation.goBack();
   };
 
